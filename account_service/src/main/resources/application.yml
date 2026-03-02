@@ -8,10 +8,6 @@ spring:
     name: account-service
 
   datasource:
-    # ❌ localhost ❌
-    # url: jdbc:postgresql://localhost:5432/youth_bank_accounts
-
-    # ✅ Docker service name
     url: jdbc:postgresql://postgres:5432/youth_bank_accounts
     username: postgres
     password: postgres
@@ -43,12 +39,6 @@ eureka:
   client:
     register-with-eureka: true
     fetch-registry: true
-
-    # ❌ localhost ❌
-    # service-url:
-    #   defaultZone: http://localhost:8761/eureka/
-
-    # ✅ Docker service name
     service-url:
       defaultZone: http://eureka-server:8761/eureka/
 
@@ -80,8 +70,17 @@ logging:
 # External Service URLs
 # =========================
 user-service:
-  # ❌ localhost ❌
-  # url: http://localhost:808X
-
-  # ✅ Docker service name (if user-service is containerized)
   url: http://user-service
+
+# =========================
+# Actuator / Prometheus (FIXED)
+# =========================
+management:
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    prometheus:
+      enabled: true

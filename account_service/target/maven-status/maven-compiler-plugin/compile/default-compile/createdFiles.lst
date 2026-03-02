@@ -4,6 +4,7 @@ com\bank\account_service\service\AccountServiceImpl$1.class
 com\bank\account_service\model\Account$AccountStatus.class
 com\bank\account_service\config\YouthBankProperties.class
 com\bank\account_service\model\Account.class
+com\bank\account_service\EnableDiscoveryClient.class
 com\bank\account_service\dto\AccountResponse.class
 com\bank\account_service\service\AccountService.class
 com\bank\account_service\config\RestTemplateConfig.class
