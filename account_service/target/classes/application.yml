@@ -5,12 +5,12 @@ server:
 
 spring:
   application:
-    name: account-service   # ⚠️ use lowercase (Eureka normalizes anyway)
+    name: account-service
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/youth_bank_accounts
+    url: jdbc:postgresql://postgres:5432/youth_bank_accounts
     username: postgres
-    password: Puledi@12
+    password: postgres
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
@@ -40,7 +40,7 @@ eureka:
     register-with-eureka: true
     fetch-registry: true
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: http://eureka-server:8761/eureka/
 
 # =========================
 # Youth Bank Configuration
@@ -71,3 +71,16 @@ logging:
 # =========================
 user-service:
   url: http://user-service
+
+# =========================
+# Actuator / Prometheus (FIXED)
+# =========================
+management:
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    prometheus:
+      enabled: true

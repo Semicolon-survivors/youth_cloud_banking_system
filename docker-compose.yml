@@ -1,4 +1,4 @@
-version: "3.9"
+
 
 services:
 
@@ -7,7 +7,6 @@ services:
   # ============================
   postgres:
     image: postgres:16
-    container_name: postgres
     restart: always
     environment:
       POSTGRES_USER: postgres
@@ -24,10 +23,8 @@ services:
   # EUREKA SERVER
   # ============================
   eureka-server:
-    container_name: eureka-server
     build:
       context: ./eureka-server
-      dockerfile: Dockerfile
     ports:
       - "8761:8761"
     networks:
@@ -36,18 +33,16 @@ services:
   # ============================
   # ACCOUNT SERVICE
   # ============================
-  account_service:
-    container_name: account_service
+  account-service:
     build:
       context: ./account_service
-      dockerfile: Dockerfile
     ports:
       - "8085:8085"
     depends_on:
       - postgres
       - eureka-server
     environment:
-      SPRING_APPLICATION_NAME: account-service
+      SPRING_APPLICATION_NAME: account_service
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
     networks:
       - youth-bank-network
@@ -55,30 +50,41 @@ services:
   # ============================
   # TRANSACTION SERVICE
   # ============================
-  transaction_service:
-    container_name: transaction_service
+  transaction-service:
     build:
       context: ./transaction_service
-      dockerfile: Dockerfile
     ports:
       - "8084:8084"
     depends_on:
       - postgres
-      - account_service
+      - account-service
       - eureka-server
     environment:
-      SPRING_APPLICATION_NAME: transaction-service
+      SPRING_APPLICATION_NAME: transaction_service
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
     networks:
       - youth-bank-network
 
+  # ============================
+  # PROMETHEUS
+  # ============================
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    depends_on:
+      - account-service
+      - transaction-service
+    networks:
+      - youth-bank-network
 
 # ============================
 # VOLUMES
 # ============================
 volumes:
   postgres_data:
-
 
 # ============================
 # NETWORK

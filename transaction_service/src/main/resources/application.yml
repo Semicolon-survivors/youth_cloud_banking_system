@@ -12,10 +12,6 @@ spring:
     name: transaction-service
 
   datasource:
-    # ❌ localhost breaks inside Docker
-    # url: jdbc:postgresql://localhost:5432/youth_bank_transactions
-
-    # ✅ Docker service name
     url: jdbc:postgresql://postgres:5432/youth_bank_transactions
     username: postgres
     password: postgres
@@ -30,11 +26,11 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+    open-in-view: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
-    open-in-view: false
 
   jackson:
     serialization:
@@ -53,22 +49,15 @@ eureka:
   client:
     register-with-eureka: true
     fetch-registry: true
-
-    # ❌ localhost breaks inside Docker
-    # service-url:
-    #   defaultZone: http://localhost:8761/eureka/
-
-    # ✅ Docker service name
     service-url:
       defaultZone: http://eureka-server:8761/eureka/
 
 # ============================================
-# ACCOUNT SERVICE INTEGRATION (EUREKA-AWARE)
+# ACCOUNT SERVICE INTEGRATION
 # ============================================
 
 account-service:
-  # ✅ Docker service name
-  url: http://account_service
+  url: http://account-service
 
 # ============================================
 # TRANSACTION BUSINESS RULES
@@ -80,10 +69,8 @@ transaction:
     max-withdrawal-amount: 50000.00
     min-deposit-amount: 1.00
     min-withdrawal-amount: 1.00
-
   fees:
     withdrawal-fee: 5.00
-
   reference-prefix: TXN
 
 # ============================================
@@ -93,20 +80,23 @@ transaction:
 logging:
   level:
     com.bank.transaction_service: DEBUG
-    org.springframework.web.client: DEBUG
+    org.springframework.web.client: INFO
     org.hibernate.SQL: DEBUG
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
 
 # ============================================
-# ACTUATOR
+# ACTUATOR / PROMETHEUS (FIXED)
 # ============================================
 
 management:
   endpoints:
     web:
+      base-path: /actuator
       exposure:
-        include: health,info,eureka
+        include: health,info,prometheus
   endpoint:
-    health:
-      show-details: always
+    prometheus:
+      enabled: true
+  health:
+    show-details: always
