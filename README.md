@@ -20,17 +20,25 @@ The system follows a microservices architecture with the following components:
 * **PostgreSQL** – Database storage
 
 ```
-Client
-   ↓
-Kong API Gateway
-   ↓
------------------------------
-|     Eureka Server         |
------------------------------
-     ↓              ↓
-Account Service   Transaction Service
-     ↓              ↓
-        PostgreSQL Database
+                Client
+                   │
+                   ▼
+           Kong API Gateway
+                   │
+                   ▼
+            Eureka Server
+        (Service Discovery)
+            │          │
+            ▼          ▼
+      Account Service  Transaction Service
+            │          │
+            └──────┬───┘
+                   ▼
+            PostgreSQL Database
+                   │
+                   ▼
+        Monitoring & Logging
+   (Prometheus + ELK Stack)
 ```
 
 ---
@@ -38,15 +46,52 @@ Account Service   Transaction Service
 ## 📂 Project Structure
 
 ```
-cloud-banking/
+youth-cloud-banking/
 │
-├── pom.xml                  # Parent Maven configuration
-├── kong.yml                 # Kong gateway configuration
+├── pom.xml
+├── docker-compose.yml
+├── kong.yml
+├── prometheus.yml
+├── Jenkinsfile
 │
-├── account-service/         # Account microservice
-│   └── AccountServiceApplication.java
+├── account_service/
+│   ├── Dockerfile
+│   └── src/
 │
-└── transaction-service/     # Transaction microservice
+├── transaction_service/
+│   ├── Dockerfile
+│   └── src/
+│
+├── eureka-server/
+│   └── Service discovery server
+│
+├── terraform/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   └── provider.tf
+│
+├── k8s/
+│   ├── namespace.yaml
+│   ├── account-deployment.yaml
+│   ├── transaction-deployment.yaml
+│   ├── eureka-deployment.yaml
+│   └── services
+│
+├── postgres-init/
+│   └── init.sql
+│
+├── elk/
+│   └── logstash/
+│
+├── Logstash Pipeline/
+│   └── logstash.conf
+│
+├── filebeat.yml
+│
+└── .github/
+    └── workflows/
+        └── ci-cd.yml
 ```
 
 The parent Maven project manages dependencies and modules for all services.
@@ -55,18 +100,48 @@ The parent Maven project manages dependencies and modules for all services.
 
 ## ⚙️ Technologies Used
 
-* **Java 17**
-* **Spring Boot 3.2**
-* **Maven (Multi‑module project)**
-* **Kong API Gateway**
-* **JWT Authentication**
-* **PostgreSQL**
-* **Kubernetes**  
-* **Terraform** 
-* **jenkins**
-* **Prometheus Monitoring**
-* **Docker (optional)**
+Backend
 
+* Java 17
+
+* Spring Boot 3
+
+* Spring Data JPA
+
+* Spring Cloud Netflix Eureka
+
+* Maven Multi-Module
+
+Infrastructure
+
+* Docker
+
+* Docker Compose
+
+* Kubernetes
+
+* Terraform
+
+API Management
+
+* Kong API Gateway
+
+* JWT Authentication
+
+Monitoring & Logging
+
+* Prometheus
+
+* ELK Stack (Elasticsearch, Logstash, Filebeat)
+
+CI/CD
+* Jenkins
+
+* GitHub Actions
+
+Database
+
+* PostgreSQL
 ---
 
 ## 🔐 Security Features
@@ -238,12 +313,80 @@ taskkill /PID <PID> /F
 - Ensure PostgreSQL container is running
 - Check username/password
 - Verify DB host in application.yml
+- Correct host configuration
 
 ---
 
 ## 📊 Monitoring
 
 Prometheus metrics are available through Kong and can be visualized using Grafana dashboards.
+
+* Configuration file:
+
+prometheus.yml
+
+* Metrics endpoint:
+
+http://localhost:9090
+
+---
+
+## 📜 Centralized Logging (ELK Stack)
+
+Logs are collected using:
+
+* Filebeat
+
+* Logstash
+
+Pipeline configuration:
+
+* Logstash Pipeline/logstash.conf
+
+Logs from services are forwarded to Logstash for processing and monitoring.
+
+---
+
+## 🔄 CI/CD Pipelines
+GitHub Actions
+
+Pipeline configuration:
+
+.github/workflows/ci-cd.yml
+
+Automates:
+
+* Build
+
+* Test
+
+* Docker image creation
+
+* Deployment steps
+
+Jenkins
+
+Jenkins pipeline defined in:
+
+* Jenkinsfile
+
+Used for automated:
+
+* Build
+
+* Test
+
+* Deployment
+
+---
+
+## 🗄 Database Initialization
+
+Database schema is automatically created using:
+
+postgres-init/init.sql
+
+Executed when PostgreSQL container starts.
 
 ---
 
@@ -263,6 +406,8 @@ Prometheus metrics are available through Kong and can be visualized using Grafan
 * Add Grafana dashboards
 * Implement CI/CD pipelines
 * Add container orchestration (Kubernetes)
+* Improve transaction fraud detection
+* Add unit and integration tests
 * Expand authentication and authorization
 
 ---
